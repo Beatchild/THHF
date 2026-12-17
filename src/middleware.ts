@@ -11,11 +11,11 @@ export function middleware(req: NextRequest) {
       const authValue = basicAuth.split(' ')[1];
       const [user, pwd] = atob(authValue).split(':');
 
-      // Default fallback credentials if env vars are missing (admin / secret123)
+      // No fallback credentials: /admin stays locked until ADMIN_PASSWORD is set.
       const validUser = process.env.ADMIN_USERNAME || 'admin';
-      const validPwd = process.env.ADMIN_PASSWORD || 'secret123';
+      const validPwd = process.env.ADMIN_PASSWORD;
 
-      if (user === validUser && pwd === validPwd) {
+      if (validPwd && user === validUser && pwd === validPwd) {
         return NextResponse.next();
       }
     }

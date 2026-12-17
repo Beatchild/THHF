@@ -1,9 +1,8 @@
 'use server'
 
-import { adminDb } from '../lib/firebase-admin';
+import { adminDb, FieldValue } from '../lib/firebase-admin';
 import { PostSchema } from '../lib/types';
 import { revalidatePath } from 'next/cache';
-import { FieldValue } from 'firebase-admin/firestore';
 
 function calculateReadTime(text: string) {
   const words = text.replace(/<[^>]*>?/gm, '').split(/\s+/).length;

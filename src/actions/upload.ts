@@ -1,6 +1,6 @@
 'use server';
 
-import { adminStorage } from '@/lib/firebase-admin';
+import { adminStorage, getStorageBucketName } from '@/lib/firebase-admin';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function uploadImageAction(formData: FormData) {
@@ -8,11 +8,11 @@ export async function uploadImageAction(formData: FormData) {
     const file = formData.get('file') as File;
     if (!file) throw new Error('No file provided');
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const bytes = new Uint8Array(await file.arrayBuffer());
     const ext = file.name.split('.').pop();
     const filename = `blog-images/${Date.now()}-${uuidv4()}.${ext}`;
 
-    const bucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+    const bucketName = getStorageBucketName();
     if (!bucketName) throw new Error('No storage bucket configured');
     
     const bucket = adminStorage.bucket(bucketName);
@@ -20,7 +20,7 @@ export async function uploadImageAction(formData: FormData) {
 
     const token = uuidv4(); // Generate a secure token
 
-    await fileRef.save(buffer, {
+    await fileRef.save(bytes, {
       metadata: {
         contentType: file.type,
         metadata: {
